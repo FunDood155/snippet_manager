@@ -1,5 +1,6 @@
 import ast
 import base64
+import hashlib
 import json
 import os
 import re
@@ -17,10 +18,8 @@ from uuid import uuid4
 import psycopg2
 from psycopg2 import sql
 
-import auth
-import main
-import store
-from snippet_metadata import valid_template
+from backend import auth, main, store
+from backend.snippet_metadata import valid_template
 
 
 A = "11111111-1111-4111-8111-111111111111"
@@ -37,25 +36,45 @@ PASSWORD = "test-password-A"
 FIXTURE_ISSUED_AT = int(time.time()) - 60
 ORIGIN = "https://snippet.test"
 ROOT = Path(__file__).resolve().parents[1]
-MIGRATION = next((ROOT / "supabase/migrations").glob("*_snippet_ownership.sql")).read_text()
-STARTER_MIGRATION = next((ROOT / "supabase/migrations").glob("*_default_starter_snippets.sql")).read_text()
-PUBLIC_AUTH = next((ROOT / "supabase/migrations").glob("*_public_authentication.sql")).read_text()
-SHARED_DEFAULTS = next((ROOT / "supabase/migrations").glob("*_shared_default_snippets.sql")).read_text()
-FAVORITES_EDIT = next((ROOT / "supabase/migrations").glob("*_snippet_favorites_and_editing.sql")).read_text()
-PRODUCTIVITY = next((ROOT / "supabase/migrations").glob("*_developer_productivity.sql")).read_text()
-DEFAULT_TEMPLATES = next((ROOT / "supabase/migrations").glob("*_default_snippet_templates.sql")).read_text()
-HIDDEN_DEFAULTS = next((ROOT / "supabase/migrations").glob("*_hidden_default_snippets.sql")).read_text()
-RETIRE_STARTERS = next((ROOT / "supabase/migrations").glob("*_retire_starter_copies.sql")).read_text()
-SECURITY = next((ROOT / "supabase/migrations").glob("*_security_remediation.sql")).read_text()
-PUBLIC_UNDO = (ROOT / "supabase/rollback_public_authentication.sql").read_text()
-STARTER_UNDO = (ROOT / "supabase/rollback_starter_snippets.sql").read_text()
+SQL_ROOT = Path(os.environ.get("SNIPPET_TEST_SQL_ROOT", str(ROOT / ".test-archive" / "database"))).resolve()
+SQL_MANIFEST = json.loads((ROOT / "tests" / "migration_manifest.json").read_text(encoding="utf-8"))
+
+
+def archived_sql(relative_path):
+    path = SQL_ROOT / relative_path
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        raise RuntimeError(
+            "Archived SQL is required. See README.md for the pinned archive checkout "
+            "and SNIPPET_TEST_SQL_ROOT instructions."
+        ) from exc
+    # Git blob IDs include the exact file length and bytes, including line endings.
+    digest = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+    if digest != SQL_MANIFEST["files"][relative_path]:
+        raise RuntimeError(f"Archived SQL does not match the pinned Git blob: {relative_path}")
+    return data.decode("utf-8")
+
+
+MIGRATION = archived_sql("migrations/20261126000000_snippet_ownership.sql")
+STARTER_MIGRATION = archived_sql("migrations/20261126000100_default_starter_snippets.sql")
+PUBLIC_AUTH = archived_sql("migrations/20261126005226_public_authentication.sql")
+SHARED_DEFAULTS = archived_sql("migrations/20261127193609_shared_default_snippets.sql")
+FAVORITES_EDIT = archived_sql("migrations/20261127205049_snippet_favorites_and_editing.sql")
+PRODUCTIVITY = archived_sql("migrations/20261128134000_developer_productivity.sql")
+DEFAULT_TEMPLATES = archived_sql("migrations/20261128144000_default_snippet_templates.sql")
+HIDDEN_DEFAULTS = archived_sql("migrations/20261127201346_hidden_default_snippets.sql")
+RETIRE_STARTERS = archived_sql("migrations/20261127193616_retire_starter_copies.sql")
+SECURITY = archived_sql("migrations/20261129020000_security_remediation.sql")
+PUBLIC_UNDO = archived_sql("rollback_public_authentication.sql")
+STARTER_UNDO = archived_sql("rollback_starter_snippets.sql")
 STARTERS = {
     "Hello World": "Basics",
     "Loop Through a List": "Loops",
     "Function Template": "Functions",
     "Exception Handling": "Error Handling",
 }
-UNDO = (ROOT / "supabase/rollback_wp01.sql").read_text()
+UNDO = archived_sql("rollback_wp01.sql")
 LEGACY = (17, "Legacy name", "legacy category", "legacy code")
 
 
@@ -242,7 +261,7 @@ class AppTest(unittest.TestCase):
                     snippet_private.revoked_vscode_sessions, snippet_private.session_cutoffs, snippet_private.email_flows,
                     snippet_private.auth_transitions""")
         patches = (patch.dict(os.environ, {"SNIPPET_DATABASE_URL": self.runtime}),
-                   patch("auth.provider", MockProvider()))
+                   patch("backend.auth.provider", MockProvider()))
         for item in patches:
             item.start()
             self.addCleanup(item.stop)
@@ -287,7 +306,7 @@ class AppTest(unittest.TestCase):
                 waiting.wait(timeout=3)
             return original(method, path, **kwargs)
 
-        with patch("auth.provider", side_effect=concurrent), ThreadPoolExecutor(max_workers=2) as pool:
+        with patch("backend.auth.provider", side_effect=concurrent), ThreadPoolExecutor(max_workers=2) as pool:
             clients = [self.shared_browser() for _ in range(2)]
             self.assertEqual(list(pool.map(lambda client: client.get("/").status_code, clients)), [200, 200])
 
@@ -303,7 +322,7 @@ class AppTest(unittest.TestCase):
                     self.assertTrue(release.wait(5))
                 return verified
 
-            with patch("auth.provider", side_effect=blocked), ThreadPoolExecutor(max_workers=1) as pool:
+            with patch("backend.auth.provider", side_effect=blocked), ThreadPoolExecutor(max_workers=1) as pool:
                 other = self.shared_browser()
                 running = pool.submit(other.get, "/")
                 try:
@@ -351,7 +370,7 @@ class AppTest(unittest.TestCase):
             ready.wait(timeout=5)
             return client.get("/").status_code
 
-        with patch("auth.provider", side_effect=delaying), ThreadPoolExecutor(max_workers=2) as pool:
+        with patch("backend.auth.provider", side_effect=delaying), ThreadPoolExecutor(max_workers=2) as pool:
             results = [pool.submit(load, self.shared_browser()) for _ in range(2)]
             try:
                 ready.wait(timeout=5)
@@ -374,7 +393,7 @@ class AppTest(unittest.TestCase):
                 original.token_offset = 10
             return original(method, path, **kwargs)
 
-        with patch("auth.provider", side_effect=rotate_after_cutoff):
+        with patch("backend.auth.provider", side_effect=rotate_after_cutoff):
             self.assertEqual(self.browser.get("/").location, "/login")
         with closing(psycopg2.connect(self.admin)) as conn, conn, conn.cursor() as cur:
             cur.execute("SELECT count(*) FROM snippet_private.web_sessions")
@@ -576,7 +595,7 @@ class AppTest(unittest.TestCase):
         owner = auth.provider.pending[email]
         self.assertEqual(self.personal_snippets(owner), [])
         pending_token = fake_jwt(owner, str(uuid4()))
-        with patch("auth.provider", return_value={"sub": owner, "email_verified": False}):
+        with patch("backend.auth.provider", return_value={"sub": owner, "email_verified": False}):
             self.assertEqual(self.browser.get("/api/snippets", headers=bearer(pending_token)).status_code, 401)
         self.assertIn(b"request a new confirmation", self.form("/login", email=email, password=password).data)
         self.verify_email_token("signup", email)
@@ -717,7 +736,7 @@ class AppTest(unittest.TestCase):
                 raise auth.AuthError(503)
             return original(method, path, **options)
 
-        with patch("auth.provider", timeout):
+        with patch("backend.auth.provider", timeout):
             self.assertEqual(self.browser.post("/oauth/vscode/revoke", data={"csrf_token": csrf(self.browser, "/")}).status_code, 503)
         self.assertEqual(self.browser.get("/api/session", headers=self.api_a).status_code, 401)
         self.assertEqual(self.browser.get("/").status_code, 200)
@@ -729,7 +748,7 @@ class AppTest(unittest.TestCase):
         recovery = self.app.test_client()
         self.verify_email_token("recovery", "a@sample.test", recovery)
         self.browser = recovery
-        with patch("auth.finish_transition", side_effect=psycopg2.OperationalError("fixture fault")):
+        with patch("backend.auth.finish_transition", side_effect=psycopg2.OperationalError("fixture fault")):
             failed = self.form(NEW_PASSWORD, password="new-pass-A", password_confirmation="new-pass-A")
         self.assertEqual(failed.status_code, 503)
         self.assertEqual(auth.provider.passwords["a@sample.test"], "new-pass-A")
@@ -759,7 +778,7 @@ class AppTest(unittest.TestCase):
             client.set_cookie(cookie.key, cookie.value)
             return client.post(path, data={"csrf_token": csrf_value, **values}).status_code
 
-        with patch("auth.provider", paused), ThreadPoolExecutor(2) as workers:
+        with patch("backend.auth.provider", paused), ThreadPoolExecutor(2) as workers:
             revoke = workers.submit(post, "/oauth/vscode/revoke")
             try:
                 self.assertTrue(entered.wait(5))
@@ -781,13 +800,13 @@ class AppTest(unittest.TestCase):
                     return 429
 
         # All synthetic timestamps stay within fixed windows.
-        with patch("auth.time.time", return_value=1000):
+        with patch("backend.auth.time.time", return_value=1000):
             self.assertEqual([hit("same") for _ in range(4)], [200, 200, 429, 429])
             with ThreadPoolExecutor(6) as workers:
                 results = list(workers.map(hit, map(str, range(6))))
             self.assertEqual(sorted(results), [200, 200, 200, 429, 429, 429])
             self.assertEqual(hit("another"), 429)
-        with patch("auth.time.time", return_value=1800):
+        with patch("backend.auth.time.time", return_value=1800):
             self.assertEqual(hit("another"), 200)
 
     def test_anonymous_auth_body_is_bounded_before_provider(self):
@@ -810,7 +829,7 @@ class AppTest(unittest.TestCase):
             next_page = self.browser.get(route + "&limit=1&after=" + str(one), headers=self.api_a)
             self.assertEqual([row["sno"] for row in next_page.json], [two])
             self.assertNotIn("X-Snippo-Next-After", next_page.headers)
-        with patch("store.API_LIST_BYTES_LIMIT", 216):
+        with patch("backend.store.API_LIST_BYTES_LIMIT", 216):
             self.assertEqual(self.browser.get(route, headers=self.api_a).status_code, 413)
             self.assertEqual(len(self.browser.get(route + "&limit=2", headers=self.api_a).json), 1)
         self.assertEqual(self.browser.get(route + "&limit=41", headers=self.api_a).status_code, 400)
@@ -823,15 +842,15 @@ class AppTest(unittest.TestCase):
                                        json={"name": f"quota-{number}", "cat": "cat", "code": "code"})
                 return response.status_code, response.json
 
-        with patch("store.LIBRARY_COUNT_LIMIT", 1), ThreadPoolExecutor(2) as workers:
+        with patch("backend.store.LIBRARY_COUNT_LIMIT", 1), ThreadPoolExecutor(2) as workers:
             results = list(workers.map(write, (1, 2)))
         self.assertEqual(sorted(status for status, _ in results), [201, 422])
         sno = next(body["sno"] for status, body in results if status == 201)
-        with patch("store.LIBRARY_BYTES_LIMIT", 4):
+        with patch("backend.store.LIBRARY_BYTES_LIMIT", 4):
             self.assertTrue(store.edit_snippet(A, sno, "n", "c", "x"))
             with self.assertRaises(store.LibraryQuotaExceeded):
                 store.edit_snippet(A, sno, "n", "c", "xxx")
-        with patch("store.LIBRARY_COUNT_LIMIT", 1):
+        with patch("backend.store.LIBRARY_COUNT_LIMIT", 1):
             response = self.browser.delete(f"/api/snippets/{sno}", headers=self.api_a)
             self.assertEqual(response.status_code, 200)
             self.assertEqual(write(3)[0], 201)
@@ -860,7 +879,7 @@ class AppTest(unittest.TestCase):
 
     def test_preview_gate_fails_closed_before_provider_or_db(self):
         with patch.dict(os.environ, {"VERCEL": "1", "VERCEL_ENV": "preview", "SNIPPET_ISOLATED_PREVIEW": ""}), \
-                patch("store.connect", side_effect=AssertionError("Preview opened a database connection")):
+                patch("backend.store.connect", side_effect=AssertionError("Preview opened a database connection")):
             self.assertEqual(self.browser.get("/login").status_code, 503)
             self.assertEqual(self.browser.get("/api/session", headers=self.api_a).status_code, 503)
         self.assertFalse(auth.provider.calls)
@@ -904,9 +923,9 @@ class AppTest(unittest.TestCase):
             self.assertEqual(limited.status_code, 429)
             if path == "/resend-confirmation":
                 self.assertIn(b"Wait a few minutes before requesting another link", limited.data)
-            with patch("auth.provider", side_effect=auth.AuthError(429)):
+            with patch("backend.auth.provider", side_effect=auth.AuthError(429)):
                 self.assertEqual(self.form(path, email="b@sample.test").location, expected)
-            with patch("auth.provider", side_effect=auth.AuthError(503)):
+            with patch("backend.auth.provider", side_effect=auth.AuthError(503)):
                 self.assertEqual(self.form(path, email="b@sample.test").status_code, 503)
         auth.provider.autoconfirm = True
         self.assertEqual(self.form("/register", email="disabled@sample.test", password=PASSWORD).status_code, 503)
@@ -1043,7 +1062,7 @@ class AppTest(unittest.TestCase):
         auth.provider.oauth_tokens[renewed] = A
         self.assertEqual(self.browser.get("/api/session", headers=bearer(renewed)).status_code, 401)
         self.assertEqual(self.browser.get("/api/session", headers=self.api_b).status_code, 200)
-        with patch("auth.provider", side_effect=auth.AuthError(503)):
+        with patch("backend.auth.provider", side_effect=auth.AuthError(503)):
             self.assertEqual(self.browser.get("/api/session", headers=self.api_b).status_code, 503)
 
     def test_oauth_rejects_invalid_or_ambiguous_authorization_ids(self):
@@ -1142,7 +1161,7 @@ class AppTest(unittest.TestCase):
         self.assertNotIn(b'id="open-vscode"', clean_url.data)
 
         provider_fixture = auth.provider
-        with patch("auth.provider", side_effect=lambda method, path, **kwargs:
+        with patch("backend.auth.provider", side_effect=lambda method, path, **kwargs:
                    {"redirect_url": ORIGIN + callback} if path.startswith("/oauth/authorizations/")
                    else provider_fixture(method, path, **kwargs)):
             for method in ("GET", "POST"):
@@ -1152,7 +1171,7 @@ class AppTest(unittest.TestCase):
                 self.assertNotIn(b"data-launch-marker", self.browser.get(callback).data)
 
         later = callback.replace("a" * 43, "b" * 43).replace("code=foo", "code=bar")
-        with patch("auth.provider", side_effect=lambda method, path, **kwargs:
+        with patch("backend.auth.provider", side_effect=lambda method, path, **kwargs:
                    {"redirect_url": ORIGIN + later} if path.endswith("/consent")
                    else provider_fixture(method, path, **kwargs)):
             self.assertEqual(self.browser.post("/oauth/consent", data=consent).location, ORIGIN + later)
@@ -1399,7 +1418,7 @@ class AppTest(unittest.TestCase):
         self.assertIn(b"class=\"composer\" open", invalid.data)
         self.assertNotIn(b"Snippet added.", invalid.data)
         form["code"] = "# match & <code>"
-        with patch("store.add_snippet", side_effect=psycopg2.OperationalError):
+        with patch("backend.store.add_snippet", side_effect=psycopg2.OperationalError):
             failed = self.browser.post("/add" + filters, data=form)
         self.assertEqual(failed.status_code, 503)
         self.assertIn(b"match &amp; &lt;code&gt;", failed.data)
@@ -1456,7 +1475,7 @@ class AppTest(unittest.TestCase):
                 raise auth.AuthError(503)
             return provider_fixture(method, path, **kwargs)
 
-        with patch("auth.provider", side_effect=reject_revocation):
+        with patch("backend.auth.provider", side_effect=reject_revocation):
             failed = self.browser.post(endpoint, data=form, follow_redirects=True)
         self.assertIn(b"Could not confirm that VS Code sessions were revoked.", failed.data)
         self.assertNotIn(b"All VS Code sessions revoked.", failed.data)
@@ -1488,7 +1507,7 @@ class AppTest(unittest.TestCase):
         self.assertEqual(invalid.status_code, 400)
         self.assertIn(b'value="Renamed"', invalid.data)
         self.assertIn(f'/edit/{source}'.encode(), invalid.data)
-        with patch("store.edit_snippet", side_effect=psycopg2.OperationalError("private connection details")):
+        with patch("backend.store.edit_snippet", side_effect=psycopg2.OperationalError("private connection details")):
             failed = self.browser.post(f"/edit/{source}", data=form)
         self.assertEqual(failed.status_code, 503)
         self.assertIn(b'value="Renamed"', failed.data)

@@ -1,0 +1,18 @@
+{
+  "archive_commit": "7acef08f85819d58cafe541a74bf683413976594",
+  "files": {
+    "migrations/20261126000000_snippet_ownership.sql": "3f90d979dcc11176d342297d73e12bfe95233c06",
+    "migrations/20261126000100_default_starter_snippets.sql": "758771053ef187fdf347c6d02e7320e76098b393",
+    "migrations/20261126005226_public_authentication.sql": "caeedde517fc557e11423c8020c90241a03690c7",
+    "migrations/20261127193609_shared_default_snippets.sql": "db56c00dba0e176d568093e95cca505601c86a5a",
+    "migrations/20261127193616_retire_starter_copies.sql": "c44d0111dad54c89f93a40250f2294e5d750518c",
+    "migrations/20261127201346_hidden_default_snippets.sql": "ee9b53b112f7c594228c1bbd7b02a13b18d267da",
+    "migrations/20261127205049_snippet_favorites_and_editing.sql": "53d8e0bf100c7adbd2f018cc76b4abf9af871217",
+    "migrations/20261128134000_developer_productivity.sql": "aa692f8659cff991d7654f4b4dd0e713227b9ad1",
+    "migrations/20261128144000_default_snippet_templates.sql": "f12cb0177a787eeefcb30080577b4bae975d593c",
+    "migrations/20261129020000_security_remediation.sql": "888c8af965d0d768e72e45024b4cf26857e719f2",
+    "rollback_public_authentication.sql": "67b798a6fd754497449c11fd4bd8de26d071d534",
+    "rollback_starter_snippets.sql": "9062791610419335a47560210db09f001d15ef37",
+    "rollback_wp01.sql": "024badb968d713e42beac273432f7bd9aaae7f8b"
+  }
+}

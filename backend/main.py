@@ -1,18 +1,18 @@
-import logging
 import os
 from datetime import timedelta
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import psycopg2
 from dotenv import load_dotenv
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
-import auth
-import store
-from snippet_highlighting import highlight
-from snippet_metadata import LANGUAGES, normalize_language, valid_template
+from . import auth, store
+from .snippet_highlighting import highlight
+from .snippet_metadata import LANGUAGES, normalize_language, valid_template
 
-load_dotenv()
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
 
 PAGE_SIZE = 40
 FRAGMENT_HEADER = "X-Snippo-Fragment"
@@ -33,7 +33,8 @@ def valid_origin(value, allow_local_http):
 
 
 def create_app(config=None):
-    app = Flask(__name__)
+    app = Flask(__name__, template_folder=str(ROOT / "templates"),
+                static_folder=str(ROOT / "static"))
     local_http = os.getenv("SNIPPET_LOCAL_HTTP") == "1" and not os.getenv("VERCEL")
     app.config.update(
         SECRET_KEY=os.getenv("SNIPPET_SESSION_KEY", ""),
@@ -454,8 +455,3 @@ def snippet_fields(data):
 
 
 app = create_app()
-
-if __name__ == "__main__":
-    # OAuth callback query strings contain short-lived authorization codes.
-    logging.getLogger("werkzeug").setLevel(logging.WARNING)
-    app.run()

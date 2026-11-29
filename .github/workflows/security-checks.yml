@@ -36,6 +36,13 @@ jobs:
       - run: python -m pip check
       - name: Audit locked Python dependencies
         run: pipx run --spec pip-audit==2.10.1 pip-audit --strict --require-hashes --disable-pip -r requirements.txt
+      - name: Retrieve pinned database fixtures
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 7acef08f85819d58cafe541a74bf683413976594
+          path: .test-archive
+          persist-credentials: false
+      - run: test "$(git -C .test-archive rev-parse HEAD)" = "7acef08f85819d58cafe541a74bf683413976594"
       - run: python -m unittest discover -s tests -v
         env:
           SNIPPET_TEST_ADMIN_URL: postgresql://postgres:fixture-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres

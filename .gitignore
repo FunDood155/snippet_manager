@@ -3,3 +3,4 @@ snippets.db
 snippets.json
 __pycache__/
 *.pyc
+/.test-archive/

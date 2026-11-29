@@ -82,12 +82,12 @@ Activate the environment (Windows PowerShell: `.venv\Scripts\Activate.ps1`; Wind
 python -m pip install -r requirements.txt
 ```
 
-Copy [`.env.example`](.env.example) to `.env` and configure your isolated Auth project, session key, OAuth client and dedicated `snippet_app` database login. Review the [authentication setup](docs/authentication.md), [public authentication guide](docs/public-authentication.md), and versioned [migrations](supabase/migrations/) together; older setup checkpoints do not by themselves initialize the latest schema. Do not use the retired SQLite importer for current setup.
+Copy [`.env.example`](.env.example) to `.env` and configure your isolated Auth project, session key, OAuth client and dedicated `snippet_app` database login. Review the [authentication setup](https://github.com/FunDood155/snippet_manager/blob/7acef08f85819d58cafe541a74bf683413976594/docs/authentication.md), [public authentication guide](https://github.com/FunDood155/snippet_manager/blob/7acef08f85819d58cafe541a74bf683413976594/docs/public-authentication.md), [security remediation rollout](https://github.com/FunDood155/snippet_manager/blob/7acef08f85819d58cafe541a74bf683413976594/docs/security-remediation.md), and [versioned migrations](https://github.com/FunDood155/snippet_manager/tree/7acef08f85819d58cafe541a74bf683413976594/database/migrations/) in the pinned technical archive together. These historical documents refer to older layout paths: SQL now lives under `database/` on the archive branch, and older setup checkpoints do not by themselves initialize the latest schema. Do not use the retired SQLite importer for current setup.
 
 After configuring the environment and schema:
 
 ```bash
-python main.py
+python app.py
 ```
 
 For extension development (Node.js 24):
@@ -103,7 +103,15 @@ The package command builds a VSIX for local installation. It does not publish to
 
 ### Testing
 
-Backend tests use disposable PostgreSQL and synthetic identities; follow the test fixture configuration in [the test suite](tests/test_authentication.py) before running them.
+Backend tests use disposable PostgreSQL and synthetic identities; follow the test fixture configuration in [the test suite](tests/test_authentication.py) before running them. The SQL history is kept in the permanent [technical archive](https://github.com/FunDood155/snippet_manager/tree/7acef08f85819d58cafe541a74bf683413976594). From the repository root, retrieve the exact archive snapshot once in the ignored test directory (use a fresh directory, not a live database checkout):
+
+```bash
+git init .test-archive
+git -C .test-archive fetch --depth 1 https://github.com/FunDood155/snippet_manager.git 7acef08f85819d58cafe541a74bf683413976594
+git -C .test-archive -c core.autocrlf=false checkout --detach FETCH_HEAD
+```
+
+The tests default to `.test-archive/database`, or accept an explicit `SNIPPET_TEST_SQL_ROOT` pointing to an identical archived SQL directory. Each of the 13 SQL files is checked against the [pinned manifest](tests/migration_manifest.json) before use. GitHub Actions retrieves the same commit; application startup never downloads or applies migrations.
 
 ```bash
 python -m unittest discover -s tests -v
@@ -120,6 +128,8 @@ Snippo has been developed with automated backend, database isolation, browser, a
 - Selected code is uploaded only after explicit confirmation. Avoid storing passwords, API keys, or other secrets in snippets.
 - Tokens are handled through server-side session storage and VS Code SecretStorage. Never commit environment files or runtime database credentials.
 - To request account deletion, use **Request account deletion** in the web library or email [snippo.support@gmail.com](mailto:snippo.support@gmail.com) from your registered address. Do not include tokens, verification codes, passwords, or snippet contents.
+
+For maintainers, see the [archived account-deletion runbook](https://github.com/FunDood155/snippet_manager/blob/7acef08f85819d58cafe541a74bf683413976594/docs/account-deletion.md).
 
 Report issues through [GitHub Issues](https://github.com/FunDood155/snippet_manager/issues), with sensitive information removed.
 

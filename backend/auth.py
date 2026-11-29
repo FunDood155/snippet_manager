@@ -17,7 +17,7 @@ from flask import (
 )
 from werkzeug.exceptions import TooManyRequests
 
-import store
+from . import store
 
 bp = Blueprint("auth", __name__)
 EMAIL = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
