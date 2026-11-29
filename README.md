@@ -1,136 +1,41 @@
-<p align="center">
-  <img src=".github/assets/readme/hero.svg" width="740" alt="Snippo — Your code. Always within reach.">
-</p>
+# Snippo — Technical archive
 
-<h1 align="center">Cloud-Connected Code Snippet Manager</h1>
-<p align="center">Save, organize, and reuse code across your private web library and VS Code.</p>
+This permanent branch preserves the documentation and database schema history from the [pre-restructure source snapshot](https://github.com/FunDood155/snippet_manager/tree/e9f97f8facdeb72c20fdf721fa2c1bebdcf222e0). It contains no runtime database exports. It is not a deployable application branch.
 
-<p align="center">
-  <img src=".github/assets/readme/badges.svg" width="586" alt="Python 3.12, Flask, TypeScript, Supabase, Vercel, VS Code">
-</p>
+## Contents
 
-<p align="center"><strong><a href="https://snippet-manager-tan.vercel.app">Explore Snippo ↗</a> · <a href="https://marketplace.visualstudio.com/items?itemName=dineshkaarthik.snippo-code-snippets">Install VS Code Extension ↗</a></strong><br>
-<sub>Personal developer tool · MIT licensed</sub></p>
+- [Database migrations](database/migrations/): ten original SQL files, in filename order, with the three historical rollback scripts under [database/](database/). The security migration `20261129020000_security_remediation.sql` is included; its presence here does not mean it has been applied to Production.
+- [Technical documentation](docs/): six historical setup and operational documents, including [security remediation](docs/security-remediation.md) and [account deletion](docs/account-deletion.md).
+- [User guide](USER_GUIDE.md): historical guide. Use the active application's README and extension guide for current user workflows.
+- [Retired importer](migrate.py): preserved for reference only; do not use it to initialize current databases.
 
-<h2 align="center">What Snippo offers</h2>
+Migration files and rollback scripts retain their original bytes and filenames. The former `supabase/` directory is now `database/`. Historical documents may refer to old paths or checkpoints; their original source snapshot remains linked above. Apply migrations only to an explicitly authorized environment, with prerequisites, ordering, backup and compatibility verified. Never execute old rollback scripts on a live database merely to test them.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/features-dark.svg">
-    <img src=".github/assets/readme/features.svg" width="740" alt="Personal cloud library. Save private snippets and access them from your browser and editor. VS Code integration. Search, insert, and save selected code without leaving the editor. Snippet organization. Categories, languages, favorites, search, and flexible library filters. Reusable templates. Shared starters and linked, editable native VS Code placeholders. Developer workflow. Recently used snippets and custom shortcuts for faster reuse. Account protection. Verified accounts, OAuth with PKCE, and database-level isolation.">
-  </picture>
-</p>
+## Preserved files
 
-## Get started
+| Original path | Archive path | Original Git blob ID |
+| --- | --- | --- |
+| `LICENSE` | `LICENSE` | `180a2a3250ff54970af9a9ec47cf4044df1ece41` |
+| `USER_GUIDE.md` | `USER_GUIDE.md` | `78a3dc444aa59706be3ed2031b0cb770d8586983` |
+| `docs/account-deletion.md` | `docs/account-deletion.md` | `c69606b70ec4885b17bfa100d1551ef0417ed908` |
+| `docs/authentication.md` | `docs/authentication.md` | `6c35f4c8c9647ab2d424d5f0163a63cbe4c1635a` |
+| `docs/marketplace-readiness.md` | `docs/marketplace-readiness.md` | `ce1d9cb423ee6835084104626bef7a425b776ef2` |
+| `docs/public-authentication.md` | `docs/public-authentication.md` | `d6c7ef6fd57f452ec576625b7b231cda51fa3f2b` |
+| `docs/security-remediation.md` | `docs/security-remediation.md` | `056d03d194a04b1f559d2b97929e18b06ca53c18` |
+| `docs/shared-default-snippets.md` | `docs/shared-default-snippets.md` | `8724531429a164836526b84d95c1f36271da3c56` |
+| `migrate.py` | `migrate.py` | `afc774a12784a830ddcfe9d0145a7c7db7cc2489` |
+| `supabase/migrations/20261126000000_snippet_ownership.sql` | `database/migrations/20261126000000_snippet_ownership.sql` | `3f90d979dcc11176d342297d73e12bfe95233c06` |
+| `supabase/migrations/20261126000100_default_starter_snippets.sql` | `database/migrations/20261126000100_default_starter_snippets.sql` | `758771053ef187fdf347c6d02e7320e76098b393` |
+| `supabase/migrations/20261126005226_public_authentication.sql` | `database/migrations/20261126005226_public_authentication.sql` | `caeedde517fc557e11423c8020c90241a03690c7` |
+| `supabase/migrations/20261127193609_shared_default_snippets.sql` | `database/migrations/20261127193609_shared_default_snippets.sql` | `db56c00dba0e176d568093e95cca505601c86a5a` |
+| `supabase/migrations/20261127193616_retire_starter_copies.sql` | `database/migrations/20261127193616_retire_starter_copies.sql` | `c44d0111dad54c89f93a40250f2294e5d750518c` |
+| `supabase/migrations/20261127201346_hidden_default_snippets.sql` | `database/migrations/20261127201346_hidden_default_snippets.sql` | `ee9b53b112f7c594228c1bbd7b02a13b18d267da` |
+| `supabase/migrations/20261127205049_snippet_favorites_and_editing.sql` | `database/migrations/20261127205049_snippet_favorites_and_editing.sql` | `53d8e0bf100c7adbd2f018cc76b4abf9af871217` |
+| `supabase/migrations/20261128134000_developer_productivity.sql` | `database/migrations/20261128134000_developer_productivity.sql` | `aa692f8659cff991d7654f4b4dd0e713227b9ad1` |
+| `supabase/migrations/20261128144000_default_snippet_templates.sql` | `database/migrations/20261128144000_default_snippet_templates.sql` | `f12cb0177a787eeefcb30080577b4bae975d593c` |
+| `supabase/migrations/20261129020000_security_remediation.sql` | `database/migrations/20261129020000_security_remediation.sql` | `888c8af965d0d768e72e45024b4cf26857e719f2` |
+| `supabase/rollback_public_authentication.sql` | `database/rollback_public_authentication.sql` | `67b798a6fd754497449c11fd4bd8de26d071d534` |
+| `supabase/rollback_starter_snippets.sql` | `database/rollback_starter_snippets.sql` | `9062791610419335a47560210db09f001d15ef37` |
+| `supabase/rollback_wp01.sql` | `database/rollback_wp01.sql` | `024badb968d713e42beac273432f7bd9aaae7f8b` |
 
-1. Open the [web library](https://snippet-manager-tan.vercel.app), create an account, and verify your email.
-2. Install [Snippo - Code Snippets](https://marketplace.visualstudio.com/items?itemName=dineshkaarthik.snippo-code-snippets) in a compatible VS Code Desktop installation.
-3. Run **Snippo: Sign In** from the Command Palette and approve access in your browser.
-4. Create a snippet on the website or select code in VS Code and choose **Snippo: Save Selected Code**.
-
-No local server or database is needed to use the hosted service.
-
-### Web library
-
-Create, edit, duplicate, delete, and copy personal snippets. Organize them by category and language, mark favorites, and sort or filter the library. Choose a light or dark theme. Four shared Python starters are available: Hello World, Loop Through a List, Function Template, and Exception Handling. Hide or restore shared defaults without changing other users' libraries.
-
-### VS Code commands
-
-| Command | Windows / Linux shortcut |
-| --- | --- |
-| Snippo: Show Snippets | `Ctrl+K`, then `Ctrl+Shift+1` |
-| Snippo: Search Snippets | `Ctrl+K`, then `Ctrl+Shift+2` |
-| Snippo: Insert Snippet | `Ctrl+K`, then `Ctrl+Shift+3` |
-| Snippo: Save Selected Code | `Ctrl+K`, then `Ctrl+Shift+4` |
-
-Focus the editor before using a shortcut. Insert requires a writable editor, and Save requires a single nonempty selection. Sign In and Sign Out are also available from the Command Palette. All bindings can be customized in VS Code.
-
-For macOS shortcuts, native templates, sign-in, and troubleshooting, see the [extension guide](vscode_extension/README.md).
-
-<h2 align="center">Architecture</h2>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/architecture-dark.svg">
-    <img src=".github/assets/readme/architecture.svg" width="740" alt="Web browser and VS Code connect to Flask on Vercel via HTTPS. Flask accesses Supabase PostgreSQL using a dedicated role and verifies identity with Supabase Auth. VS Code also uses OAuth with PKCE directly with Supabase Auth.">
-  </picture>
-</p>
-
-The Flask backend is the only snippet-data interface. The extension never connects directly to PostgreSQL. Supabase Auth manages identity, and the application enforces account ownership alongside database-level policies. Both the Vercel execution region and the hosted database are in Tokyo to reduce inter-service network latency.
-
-| Layer | Technology |
-| --- | --- |
-| Backend | Python, Flask, psycopg2 |
-| Web interface | Jinja2, HTML, CSS, vanilla JavaScript |
-| Data and identity | Supabase PostgreSQL, Supabase Auth |
-| Editor integration | TypeScript, VS Code Extension API |
-| Hosting and source control | Vercel, GitHub |
-
-## Development
-
-Use a dedicated, isolated Supabase environment for local development and testing. Never point fixtures or migrations at a live user database.
-
-```bash
-git clone https://github.com/FunDood155/snippet_manager.git
-cd snippet_manager
-python -m venv .venv
-```
-
-Activate the environment (Windows PowerShell: `.venv\Scripts\Activate.ps1`; Windows Git Bash: `source .venv/Scripts/activate`; macOS/Linux: `source .venv/bin/activate`), then install dependencies:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Copy [`.env.example`](.env.example) to `.env` and configure your isolated Auth project, session key, OAuth client and dedicated `snippet_app` database login. Review the [authentication setup](docs/authentication.md), [public authentication guide](docs/public-authentication.md), and versioned [migrations](supabase/migrations/) together; older setup checkpoints do not by themselves initialize the latest schema. Do not use the retired SQLite importer for current setup.
-
-After configuring the environment and schema:
-
-```bash
-python main.py
-```
-
-For extension development (Node.js 24):
-
-```bash
-cd vscode_extension
-npm ci --ignore-scripts
-npm test
-npm run package
-```
-
-The package command builds a VSIX for local installation. It does not publish to Marketplace.
-
-### Testing
-
-Backend tests use disposable PostgreSQL and synthetic identities; follow the test fixture configuration in [the test suite](tests/test_authentication.py) before running them.
-
-```bash
-python -m unittest discover -s tests -v
-node --test tests/test_vscode_launch.cjs
-cd vscode_extension
-npm test
-```
-
-Snippo has been developed with automated backend, database isolation, browser, and extension regression checks. Final security hardening and release verification are tracked separately from the currently published service.
-
-## Privacy and support
-
-- Authentication is required for personal snippets. Shared starters are read-only to ordinary users.
-- Selected code is uploaded only after explicit confirmation. Avoid storing passwords, API keys, or other secrets in snippets.
-- Tokens are handled through server-side session storage and VS Code SecretStorage. Never commit environment files or runtime database credentials.
-- To request account deletion, use **Request account deletion** in the web library or email [snippo.support@gmail.com](mailto:snippo.support@gmail.com) from your registered address. Do not include tokens, verification codes, passwords, or snippet contents.
-
-Report issues through [GitHub Issues](https://github.com/FunDood155/snippet_manager/issues), with sensitive information removed.
-
-## Project background
-
-Snippo began as a Python terminal utility, evolved through JSON and SQLite persistence, and grew into a hosted full-stack application with a REST API, PostgreSQL, authentication, and a published editor extension. The project demonstrates incremental software development, secure data access, cloud deployment, and developer-tool integration.
-
-## License
-
-Licensed under the [MIT License](LICENSE).
-
-<div align="center">
-  <strong>Snippo</strong> · Your code. Always within reach.
-</div>
+All listed files are retained unchanged from the snapshot, including the MIT license. The live project and approved README are on their separate application branches.
