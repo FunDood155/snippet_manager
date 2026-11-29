@@ -1,607 +1,177 @@
-# Code Snippet Manager
+<div align="center">
+  <img src="static/images/snippo.png" alt="Snippo logo" width="120" />
 
-> For the WP-01 authenticated branch, see [authentication setup and migration](docs/authentication.md).
+  <h1>Snippo</h1>
+  <h3>Cloud-Connected Code Snippet Manager</h3>
+  <p><strong>Your code. Always within reach.</strong></p>
+  <p>Save, organize, and reuse code across a private web library and VS Code.</p>
 
-A full-stack code snippet management application built with Flask, PostgreSQL, REST APIs, and a VS Code extension.
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" />
+  <img alt="Flask" src="https://img.shields.io/badge/Flask-Backend-343A40?style=flat-square&amp;logo=flask&amp;logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Extension-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" />
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Auth%20%26%20DB-16865B?style=flat-square&amp;logo=supabase&amp;logoColor=white" />
+  <img alt="Vercel" src="https://img.shields.io/badge/Vercel-Hosting-343A40?style=flat-square&amp;logo=vercel&amp;logoColor=white" />
+  <img alt="MIT license" src="https://img.shields.io/badge/License-MIT-007ACC?style=flat-square" />
 
-The project started as a simple Python snippet manager and gradually evolved into a cloud-connected application with a web interface, REST API, PostgreSQL database, and VS Code integration.
-
----
-
-## 🚀 Features
-
-### Web Application
-
-- View saved snippets
-- Add new snippets
-- Search snippets
-- Filter snippets by category
-- Delete snippets
-- Persistent cloud database
-
-### REST API
-
-- Get all snippets
-- Get a single snippet
-- Search snippets
-- Add snippets
-- Delete snippets
-- JSON-based communication
-- Tested using Postman
-
-### VS Code Extension
-
-- Show saved snippets inside VS Code
-- Search snippets
-- Insert snippets directly into the active editor
-- Uses the deployed REST API
-- Works without running the Flask server locally
+  <p>
+    <a href="https://snippet-manager-tan.vercel.app"><strong>Open Snippo</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://marketplace.visualstudio.com/items?itemName=dineshkaarthik.snippo-code-snippets"><strong>Install VS Code Extension</strong></a>
+    &nbsp;·&nbsp;
+    <a href="vscode_extension/README.md"><strong>Extension Guide</strong></a>
+  </p>
+</div>
 
 ---
 
-# 🏗️ Architecture
+## What Snippo offers
 
-The current production architecture is:
+<table>
+  <tr>
+    <td width="50%" valign="top"><h3>☁️ Personal cloud library</h3><p>Save code in an account-specific library and access it across your web browser and editor.</p></td>
+    <td width="50%" valign="top"><h3>💻 Native VS Code integration</h3><p>Find, insert, and save selected code directly from the editor, with explicit upload confirmation.</p></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><h3>🗂️ Snippet organization</h3><p>Manage categories, programming languages, favorites, search, and library filters.</p></td>
+    <td width="50%" valign="top"><h3>🧩 Reusable templates</h3><p>Insert opt-in templates and shared starter snippets with editable, linked native VS Code placeholders.</p></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><h3>⚡ Developer workflow</h3><p>Use recently accessed snippets, customizable keyboard shortcuts, and paginated web views.</p></td>
+    <td width="50%" valign="top"><h3>🔐 Account isolation</h3><p>Verified accounts, OAuth with PKCE, server-side authorization, and PostgreSQL row-level security.</p></td>
+  </tr>
+</table>
 
-```text
-                         ┌─────────────────┐
-                         │   Web Browser   │
-                         └────────┬────────┘
-                                  │
-                                  ↓
-                         ┌─────────────────┐
-                         │     Vercel      │
-                         │                 │
-                         │ Flask Backend   │
-                         │ REST API        │
-                         └────────┬────────┘
-                                  │
-                                  ↓
-                         ┌─────────────────┐
-                         │    Supabase     │
-                         │   PostgreSQL    │
-                         └─────────────────┘
-                                  ↑
-                                  │
-                         HTTPS API Requests
-                                  │
-                         ┌─────────────────┐
-                         │  VS Code        │
-                         │  Extension      │
-                         └─────────────────┘
-````
+## Get started
 
-The web application and VS Code extension both communicate with the Flask REST API. The API handles communication with the Supabase PostgreSQL database.
+1. Open the [web library](https://snippet-manager-tan.vercel.app), create an account, and verify your email.
+2. Install [Snippo - Code Snippets](https://marketplace.visualstudio.com/items?itemName=dineshkaarthik.snippo-code-snippets) in a compatible VS Code Desktop installation.
+3. Run **Snippo: Sign In** from the Command Palette and approve access in your browser.
+4. Create a snippet on the website or select code in VS Code and choose **Snippo: Save Selected Code**.
 
-The VS Code extension does not access the database directly.
+No local server or database is needed to use the hosted service.
 
----
+### Web library
 
-# 🧩 Technologies
+Create, edit, duplicate, delete, and copy personal snippets. Organize them by category and language, mark favorites, and sort or filter the library. Choose a light or dark theme. Four shared Python starters are available: Hello World, Loop Through a List, Function Template, and Exception Handling. Hide or restore shared defaults without changing other users' libraries.
 
-## Backend
+### VS Code commands
 
-* Python
-* Flask
-* psycopg2
-* REST API
+| Command | Windows / Linux shortcut |
+| --- | --- |
+| Snippo: Show Snippets | `Ctrl+K`, then `Ctrl+Shift+1` |
+| Snippo: Search Snippets | `Ctrl+K`, then `Ctrl+Shift+2` |
+| Snippo: Insert Snippet | `Ctrl+K`, then `Ctrl+Shift+3` |
+| Snippo: Save Selected Code | `Ctrl+K`, then `Ctrl+Shift+4` |
 
-## Frontend
+Focus the editor before using a shortcut. Insert requires a writable editor, and Save requires a single nonempty selection. Sign In and Sign Out are also available from the Command Palette. All bindings can be customized in VS Code.
 
-* HTML
-* CSS
-* Jinja Templates
+For macOS shortcuts, native templates, sign-in, and troubleshooting, see the [extension guide](vscode_extension/README.md).
 
-## Database
+## Architecture
 
-* PostgreSQL
-* Supabase
+```mermaid
+flowchart LR
+    W["Web browser"] -->|"HTTPS · cookie + CSRF"| F["Flask · Vercel"]
+    E["VS Code extension"] -->|"HTTPS · bearer token"| F
+    E <-->|"OAuth + PKCE"| A["Supabase Auth"]
+    F <-->|"Identity verification"| A
+    F <-->|"Dedicated database role"| D["Supabase PostgreSQL"]
+```
 
-## VS Code Extension
+The Flask backend is the only snippet-data interface. The extension never connects directly to PostgreSQL. Supabase Auth manages identity, and the application enforces account ownership alongside database-level policies. Both the Vercel execution region and the hosted database are in Tokyo to reduce inter-service network latency.
 
-* TypeScript
-* VS Code Extension API
-* Node.js
-* npm
+| Layer | Technology |
+| --- | --- |
+| Backend | Python, Flask, psycopg2 |
+| Web interface | Jinja2, HTML, CSS, vanilla JavaScript |
+| Data and identity | Supabase PostgreSQL, Supabase Auth |
+| Editor integration | TypeScript, VS Code Extension API |
+| Hosting and source control | Vercel, GitHub |
 
-## Deployment
-
-* Vercel
-* Supabase
-
-## Development / Testing
-
-* VS Code
-* Git
-* GitHub
-* Postman
-
----
-
-# 📁 Project Structure
+## Repository structure
 
 ```text
 snippet_manager/
-│
-├── static/
-│   └── CSS / frontend assets
-│
-├── templates/
-│   └── HTML / Jinja templates
-│
-├── vscode_extension/
-│   ├── src/
-│   │   └── extension.ts
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── tsconfig.json
-│   ├── .gitignore
-│   ├── .vscodeignore
-│   └── README.md
-│
-├── main.py
-├── migrate.py
-├── requirements.txt
-├── .gitignore
-├── .env
+├── main.py                  # Flask application and routes
+├── auth.py                  # Authentication and sessions
+├── store.py                 # Database access
+├── snippet_highlighting.py  # Syntax highlighting
+├── snippet_metadata.py      # Languages and template validation
+├── static/                  # Frontend assets
+├── templates/               # Jinja2 views
+├── supabase/                # Versioned database migrations
+├── vscode_extension/        # TypeScript extension and tests
+├── tests/                   # Backend and callback regression tests
+├── docs/                    # Setup and operational documentation
+├── requirements.txt         # Python runtime dependencies
 └── README.md
 ```
 
----
+## Development
 
-# 🐍 Flask Backend
+Use a dedicated, isolated Supabase environment for local development and testing. Never point fixtures or migrations at a live user database.
 
-The Flask application is contained in:
-
-```text
-main.py
+```bash
+git clone https://github.com/FunDood155/snippet_manager.git
+cd snippet_manager
+python -m venv .venv
 ```
 
-It handles:
+Activate the environment (Windows PowerShell: `.venv\Scripts\Activate.ps1`; Windows Git Bash: `source .venv/Scripts/activate`; macOS/Linux: `source .venv/bin/activate`), then install dependencies:
 
-* Web pages
-* REST API routes
-* Database communication
-* Searching
-* Adding snippets
-* Deleting snippets
-* Returning JSON responses
-
-The backend is deployed on Vercel.
-
----
-
-# 🌐 REST API
-
-Production API:
-
-```text
-https://snippet-manager-tan.vercel.app
+```bash
+python -m pip install -r requirements.txt
 ```
 
-Main endpoint:
+Copy [`.env.example`](.env.example) to `.env` and configure your isolated Auth project, session key, OAuth client and dedicated `snippet_app` database login. Review the [authentication setup](docs/authentication.md), [public authentication guide](docs/public-authentication.md), and versioned [migrations](supabase/migrations/) together; older setup checkpoints do not by themselves initialize the latest schema. Do not use the retired SQLite importer for current setup.
 
-```text
-https://snippet-manager-tan.vercel.app/api/snippets
+After configuring the environment and schema:
+
+```bash
+python main.py
 ```
 
-## GET all snippets
+For extension development (Node.js 24):
 
-```http
-GET /api/snippets
+```bash
+cd vscode_extension
+npm ci --ignore-scripts
+npm test
+npm run package
 ```
 
-Returns all snippets.
+The package command builds a VSIX for local installation. It does not publish to Marketplace.
 
-Example:
+### Testing
 
-```json
-[
-    {
-        "sno": 1,
-        "name": "binary search",
-        "cat": "algorithms",
-        "code": "..."
-    }
-]
+Backend tests use disposable PostgreSQL and synthetic identities; follow the test fixture configuration in [the test suite](tests/test_authentication.py) before running them.
+
+```bash
+python -m unittest discover -s tests -v
+node --test tests/test_vscode_launch.cjs
+cd vscode_extension
+npm test
 ```
 
-## GET one snippet
+Snippo has been developed with automated backend, database isolation, browser, and extension regression checks. Final security hardening and release verification are tracked separately from the currently published service.
 
-```http
-GET /api/snippets/<id>
-```
+## Privacy and support
 
-Example:
+- Authentication is required for personal snippets. Shared starters are read-only to ordinary users.
+- Selected code is uploaded only after explicit confirmation. Avoid storing passwords, API keys, or other secrets in snippets.
+- Tokens are handled through server-side session storage and VS Code SecretStorage. Never commit environment files or runtime database credentials.
+- To request account deletion, use **Request account deletion** in the web library or email [snippo.support@gmail.com](mailto:snippo.support@gmail.com) from your registered address. Do not include tokens, verification codes, passwords, or snippet contents.
 
-```text
-GET /api/snippets/1
-```
+Report issues through [GitHub Issues](https://github.com/FunDood155/snippet_manager/issues), with sensitive information removed.
 
-## Search snippets
+## Project background
 
-```http
-GET /api/snippets?search=<query>
-```
-
-Example:
-
-```text
-GET /api/snippets?search=binary
-```
-
-## Add a snippet
-
-```http
-POST /api/snippets
-```
-
-Example:
-
-```json
-{
-    "name": "binary search",
-    "cat": "algorithms",
-    "code": "def binary_search(arr, target): ..."
-}
-```
-
-## Delete a snippet
-
-```http
-DELETE /api/snippets/<id>
-```
-
-Example:
-
-```text
-DELETE /api/snippets/1
-```
-
----
-
-# 🗄️ Database
-
-The production application uses:
-
-```text
-Supabase PostgreSQL
-```
-
-The database stores the snippets used by the web application and VS Code extension.
-
-Conceptually:
-
-```text
-snippets
-├── sno
-├── name
-├── cat
-└── code
-```
-
----
-
-# 🔄 Database Migration
-
-The project originally used SQLite. The legacy importer is retired. Use the
-versioned Supabase migrations and the dedicated runtime role described in
-[the authentication setup guide](docs/authentication.md).
-
----
-
-# 💻 VS Code Extension
-
-The VS Code extension is located in:
-
-```text
-vscode_extension/
-```
-
-It provides:
-
-* Show Snippets
-* Search Snippets
-* Insert Snippet
-
-The extension communicates with the deployed REST API rather than accessing the database directly.
-
-For complete extension documentation, development instructions, testing, and VSIX packaging, see:
-
-```text
-vscode_extension/README.md
-```
-
----
-
-# 🔐 Environment Variables
-
-Database credentials are stored using environment variables.
-
-Local development uses:
-
-```text
-.env
-```
-
-Example:
-
-```env
-SNIPPET_DATABASE_URL=your_dedicated_snippet_app_connection_string
-```
-
-The `.env` file is ignored by Git.
-
-Production database credentials are configured through Vercel environment variables.
-
-### Important
-
-Never commit:
-
-```text
-.env
-```
-
-to GitHub.
-
----
-
-# 🔒 Ignored Local Files
-
-The following files are intentionally ignored:
-
-```text
-.env
-snippets.db
-snippets.json
-__pycache__/
-*.pyc
-```
-
-The SQLite and JSON files are local development/backup files and are not used by the production application.
-
----
-
-# 🧪 API Testing
-
-The REST API was tested using Postman.
-
-Tested operations:
-
-```text
-GET all snippets       ✅
-GET one snippet        ✅
-Search snippets        ✅
-POST snippet           ✅
-DELETE snippet         ✅
-```
-
-The production API was also tested after deployment.
-
----
-
-# 🚀 Deployment
-
-## Backend
-
-The Flask application is deployed using:
-
-```text
-Vercel
-```
-
-Production domain:
-
-```text
-https://snippet-manager-tan.vercel.app
-```
-
-## Database
-
-The production database is hosted using:
-
-```text
-Supabase PostgreSQL
-```
-
-## VS Code Extension
-
-The extension is packaged as a:
-
-```text
-.vsix
-```
-
-file and can be installed manually in VS Code.
-
-See:
-
-```text
-vscode_extension/README.md
-```
-
-for extension-specific instructions.
-
----
-
-# 🔄 Project Evolution
-
-This project was built incrementally:
-
-```text
-V1
-Python Terminal Application
-        ↓
-V2
-JSON Persistence
-        ↓
-V3
-SQLite Database
-        ↓
-V4
-Flask Web Application
-        ↓
-V5
-REST API
-        ↓
-V6
-VS Code Extension
-        ↓
-V7
-Supabase PostgreSQL
-        ↓
-V8
-Vercel Deployment
-        ↓
-Production VS Code Extension
-```
-
-Each stage introduced a new concept while keeping the project functional.
-
----
-
-# 🧠 Why the Architecture Changed
-
-The project originally used local SQLite storage because it was simple, lightweight, and easy to use during development.
-
-For production, the application needed a remotely accessible database so that the website and VS Code extension could access the same data from anywhere.
-
-The database was therefore migrated from:
-
-```text
-SQLite
-```
-
-to:
-
-```text
-Supabase PostgreSQL
-```
-
-The Flask REST API was then deployed to:
-
-```text
-Vercel
-```
-
-This created the current cloud architecture:
-
-```text
-Client
-  ↓
-Vercel
-  ↓
-Flask REST API
-  ↓
-Supabase PostgreSQL
-```
-
----
-
-# 📌 Current Status
-
-```text
-Flask Website             ✅
-Add snippets              ✅
-Search snippets           ✅
-Filter snippets           ✅
-Delete snippets           ✅
-
-REST API                  ✅
-GET all                   ✅
-GET one                   ✅
-Search                    ✅
-POST                      ✅
-DELETE                    ✅
-
-SQLite → PostgreSQL       ✅
-Supabase                  ✅
-Vercel deployment         ✅
-
-VS Code Extension         ✅
-Show snippets             ✅
-Search snippets           ✅
-Insert snippets           ✅
-Production API connection ✅
-VSIX packaging            ✅
-```
-
----
-
-# 🔮 Future Improvements
-
-Possible future improvements:
-
-* User authentication
-* User-specific snippets
-* Snippet editing
-* Creating snippets directly from VS Code
-* Updating snippets from VS Code
-* Tags
-* Favorites
-* Syntax highlighting
-* Better search
-* Language-specific snippets
-* Cloud synchronization
-* VS Code Marketplace publishing
-* API authentication
-
----
-
-# 🎯 Project Goal
-
-The long-term goal of Code Snippet Manager is to provide a convenient way to store and access reusable code snippets across projects.
-
-The project also serves as a practical learning project covering:
-
-```text
-Python
-Flask
-REST APIs
-HTTP
-JSON
-SQL
-SQLite
-PostgreSQL
-Supabase
-TypeScript
-VS Code Extension Development
-Git
-GitHub
-Vercel
-Cloud Deployment
-```
-
----
-
-# 👨‍💻 Project
-
-**Code Snippet Manager**
-
-A full-stack learning and portfolio project that evolved from a simple Python program into a cloud-connected application with:
-
-```text
-Web Application
-+
-REST API
-+
-PostgreSQL Database
-+
-VS Code Extension
-+
-Cloud Deployment
-```
-
-## Account deletion
-
-Choose **Request account deletion** in your web library or email
-[snippo.support@gmail.com](mailto:snippo.support@gmail.com) from the address on your account.
-Support verifies account ownership and asks for explicit consent before permanently deleting
-the account and its owned snippets. Keep passwords, verification links, tokens, codes and
-snippet contents out of the request. Use **Sign out** to end a session and keep your library.
-
-Maintainers can follow the [account deletion runbook](docs/account-deletion.md).
+Snippo began as a Python terminal utility, evolved through JSON and SQLite persistence, and grew into a hosted full-stack application with a REST API, PostgreSQL, authentication, and a published editor extension. The project demonstrates incremental software development, secure data access, cloud deployment, and developer-tool integration.
 
 ## License
 
-Snippo is licensed under the [MIT License](LICENSE).
+Licensed under the [MIT License](LICENSE).
+
+<div align="center">
+  <strong>Snippo</strong> · Your code. Always within reach.
+</div>
