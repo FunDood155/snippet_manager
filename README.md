@@ -1,45 +1,25 @@
-<div align="center">
-  <img src="static/images/snippo.png" alt="Snippo logo" width="120" />
+<p align="center">
+  <img src=".github/assets/readme/hero.svg" width="740" alt="Snippo — Your code. Always within reach.">
+</p>
 
-  <h1>Snippo</h1>
-  <h3>Cloud-Connected Code Snippet Manager</h3>
-  <p><strong>Your code. Always within reach.</strong></p>
-  <p>Save, organize, and reuse code across a private web library and VS Code.</p>
+<h1 align="center">Cloud-Connected Code Snippet Manager</h1>
+<p align="center">Save, organize, and reuse code across your private web library and VS Code.</p>
 
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" />
-  <img alt="Flask" src="https://img.shields.io/badge/Flask-Backend-343A40?style=flat-square&amp;logo=flask&amp;logoColor=white" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Extension-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" />
-  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Auth%20%26%20DB-16865B?style=flat-square&amp;logo=supabase&amp;logoColor=white" />
-  <img alt="Vercel" src="https://img.shields.io/badge/Vercel-Hosting-343A40?style=flat-square&amp;logo=vercel&amp;logoColor=white" />
-  <img alt="MIT license" src="https://img.shields.io/badge/License-MIT-007ACC?style=flat-square" />
+<p align="center">
+  <img src=".github/assets/readme/badges.svg" width="586" alt="Python 3.12, Flask, TypeScript, Supabase, Vercel, VS Code">
+</p>
 
-  <p>
-    <a href="https://snippet-manager-tan.vercel.app"><strong>Open Snippo</strong></a>
-    &nbsp;·&nbsp;
-    <a href="https://marketplace.visualstudio.com/items?itemName=dineshkaarthik.snippo-code-snippets"><strong>Install VS Code Extension</strong></a>
-    &nbsp;·&nbsp;
-    <a href="vscode_extension/README.md"><strong>Extension Guide</strong></a>
-  </p>
-</div>
+<p align="center"><strong><a href="https://snippet-manager-tan.vercel.app">Explore Snippo ↗</a> · <a href="https://marketplace.visualstudio.com/items?itemName=dineshkaarthik.snippo-code-snippets">Install VS Code Extension ↗</a></strong><br>
+<sub>Personal developer tool · MIT licensed</sub></p>
 
----
+<h2 align="center">What Snippo offers</h2>
 
-## What Snippo offers
-
-<table>
-  <tr>
-    <td width="50%" valign="top"><h3>☁️ Personal cloud library</h3><p>Save code in an account-specific library and access it across your web browser and editor.</p></td>
-    <td width="50%" valign="top"><h3>💻 Native VS Code integration</h3><p>Find, insert, and save selected code directly from the editor, with explicit upload confirmation.</p></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><h3>🗂️ Snippet organization</h3><p>Manage categories, programming languages, favorites, search, and library filters.</p></td>
-    <td width="50%" valign="top"><h3>🧩 Reusable templates</h3><p>Insert opt-in templates and shared starter snippets with editable, linked native VS Code placeholders.</p></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><h3>⚡ Developer workflow</h3><p>Use recently accessed snippets, customizable keyboard shortcuts, and paginated web views.</p></td>
-    <td width="50%" valign="top"><h3>🔐 Account isolation</h3><p>Verified accounts, OAuth with PKCE, server-side authorization, and PostgreSQL row-level security.</p></td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/features-dark.svg">
+    <img src=".github/assets/readme/features.svg" width="740" alt="Personal cloud library. Save private snippets and access them from your browser and editor. VS Code integration. Search, insert, and save selected code without leaving the editor. Snippet organization. Categories, languages, favorites, search, and flexible library filters. Reusable templates. Shared starters and linked, editable native VS Code placeholders. Developer workflow. Recently used snippets and custom shortcuts for faster reuse. Account protection. Verified accounts, OAuth with PKCE, and database-level isolation.">
+  </picture>
+</p>
 
 ## Get started
 
@@ -67,16 +47,14 @@ Focus the editor before using a shortcut. Insert requires a writable editor, and
 
 For macOS shortcuts, native templates, sign-in, and troubleshooting, see the [extension guide](vscode_extension/README.md).
 
-## Architecture
+<h2 align="center">Architecture</h2>
 
-```mermaid
-flowchart LR
-    W["Web browser"] -->|"HTTPS · cookie + CSRF"| F["Flask · Vercel"]
-    E["VS Code extension"] -->|"HTTPS · bearer token"| F
-    E <-->|"OAuth + PKCE"| A["Supabase Auth"]
-    F <-->|"Identity verification"| A
-    F <-->|"Dedicated database role"| D["Supabase PostgreSQL"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/architecture-dark.svg">
+    <img src=".github/assets/readme/architecture.svg" width="740" alt="Web browser and VS Code connect to Flask on Vercel via HTTPS. Flask accesses Supabase PostgreSQL using a dedicated role and verifies identity with Supabase Auth. VS Code also uses OAuth with PKCE directly with Supabase Auth.">
+  </picture>
+</p>
 
 The Flask backend is the only snippet-data interface. The extension never connects directly to PostgreSQL. Supabase Auth manages identity, and the application enforces account ownership alongside database-level policies. Both the Vercel execution region and the hosted database are in Tokyo to reduce inter-service network latency.
 
@@ -87,25 +65,6 @@ The Flask backend is the only snippet-data interface. The extension never connec
 | Data and identity | Supabase PostgreSQL, Supabase Auth |
 | Editor integration | TypeScript, VS Code Extension API |
 | Hosting and source control | Vercel, GitHub |
-
-## Repository structure
-
-```text
-snippet_manager/
-├── main.py                  # Flask application and routes
-├── auth.py                  # Authentication and sessions
-├── store.py                 # Database access
-├── snippet_highlighting.py  # Syntax highlighting
-├── snippet_metadata.py      # Languages and template validation
-├── static/                  # Frontend assets
-├── templates/               # Jinja2 views
-├── supabase/                # Versioned database migrations
-├── vscode_extension/        # TypeScript extension and tests
-├── tests/                   # Backend and callback regression tests
-├── docs/                    # Setup and operational documentation
-├── requirements.txt         # Python runtime dependencies
-└── README.md
-```
 
 ## Development
 

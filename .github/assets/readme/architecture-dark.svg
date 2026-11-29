@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="740" height="350" viewBox="0 0 740 350">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0 7 3.5 0 7Z" fill="#69baff"/></marker></defs>
+<rect x="1" y="1" width="738" height="348" rx="16" fill="none" stroke="#424d58"/>
+<g fill="none" stroke="#69baff" stroke-width="1.6" marker-end="url(#arrow)">
+<path d="M193 80V113H298V140"/>
+<path d="M547 80V113H442V140"/>
+<path d="M298 206V238H193V265"/>
+<path d="M442 206V238H547V265"/>
+<path d="M675 49H706V297H675" stroke-dasharray="5 4"/>
+</g>
+<rect x="65.5" y="18.5" width="255" height="61" rx="12" fill="#111a24" stroke="#424d58" stroke-width="1"/><text x="193" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#f0f3f6">Web browser</text><text x="193" y="65" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#a8b3bf">Jinja2 · JavaScript</text>
+<rect x="419.5" y="18.5" width="255" height="61" rx="12" fill="#111a24" stroke="#424d58" stroke-width="1"/><text x="547" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#f0f3f6">VS Code extension</text><text x="547" y="65" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#a8b3bf">TypeScript · Desktop</text>
+<rect x="232.5" y="140.5" width="275" height="65" rx="12" fill="#111a24" stroke="#69baff" stroke-width="1.5"/><text x="370" y="166" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#f0f3f6">Flask REST API</text><text x="370" y="187" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#a8b3bf">Vercel · Tokyo</text>
+<rect x="65.5" y="265.5" width="255" height="61" rx="12" fill="#111a24" stroke="#424d58" stroke-width="1"/><text x="193" y="291" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#f0f3f6">Supabase PostgreSQL</text><text x="193" y="312" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#a8b3bf">Personal library · RLS</text>
+<rect x="419.5" y="265.5" width="255" height="61" rx="12" fill="#111a24" stroke="#424d58" stroke-width="1"/><text x="547" y="291" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#f0f3f6">Supabase Auth</text><text x="547" y="312" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#a8b3bf">Identity · OAuth</text>
+<text x="193" y="105" text-anchor="middle" font-family="Arial,sans-serif" font-size="12.5" fill="#a8b3bf">HTTPS · Cookie + CSRF</text>
+<text x="547" y="105" text-anchor="middle" font-family="Arial,sans-serif" font-size="12.5" fill="#a8b3bf">HTTPS · Bearer token</text>
+<text x="193" y="230" text-anchor="middle" font-family="Arial,sans-serif" font-size="12.5" fill="#a8b3bf">Dedicated database role</text>
+<text x="547" y="230" text-anchor="middle" font-family="Arial,sans-serif" font-size="12.5" fill="#a8b3bf">Identity verification</text>
+<text x="722" y="174" text-anchor="middle" transform="rotate(90 722 174)" font-family="Arial,sans-serif" font-size="12" fill="#a8b3bf">OAuth + PKCE</text>
+</svg>
