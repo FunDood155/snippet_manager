@@ -1,0 +1,33 @@
+# WP-19 — Final UI Tweak
+
+Date: 2026-12-01. Status: approved design; awaiting Work activation.
+
+## Objective and Git scope
+
+Redesign only Snippo's web snippet library to match the user-approved two-column card layout and compact toolbar from the attached "Snippet Library — proposed@1x.png" reference. The subsequent generated concept is illustrative only: its navy background and replacement hippo logo are explicitly rejected. The written specification below controls implementation.
+
+Verified source: `main` at `a68daa8dfb994eb25dd276c0bfb069dccb87f6d0` (security, dependency health, restructure and checkbox fix already merged). Create `feature/final-ui-tweak` from this main; inspect/reconcile current state first. **Exactly one implementation commit**, with the exact lowercase message `final ui tweak`. Complete focused tests before committing; push only this branch. Do not merge or manually deploy/promote Production. The user will review and merge manually. Normal automatic Preview/CI is allowed; no platform configuration changes.
+
+## Approved layout and palette
+
+- Centered, comfortably wide desktop workspace (approximately 1040–1200px content width), compact top bar: existing Snippo hippo logo and wordmark left, New snippet primary button and profile menu right. Reuse `static/images/snippo.png` unchanged; never substitute a generic code icon or redraw the logo.
+- Flat near-black dark page background, neutral black/charcoal surfaces, neutral gray borders/text; **VS Code blue #007ACC is the sole brand/control accent**. No navy/blue page background, gradients, glow, new colored decorative accents, or alternative blue primary palette. Preserve existing semantic error/success feedback and code syntax colors (not decorative accent colors). Preserve functional light mode and theme persistence with equivalent neutral light surfaces and VS Code blue.
+- Snippet Library heading with live result count. One clean toolbar: wide search field, category dropdown, language dropdown, sort dropdown, and compact overflow (ellipsis) for Manage categories and Hidden defaults/restore actions. Keep all options discoverable. Search icon and optional "/" focus shortcut as shown; if implemented, never intercept typing/editable fields or modifier shortcuts.
+- Below toolbar, understated All snippets / Personal / Defaults / Favorites tabs with blue active underline. Clearly show selected filters; provide removable filter chips or equivalent clear-filter affordance without clutter.
+- Category, language and sort apply immediately when selection changes; remove separate Search and Sort buttons from the enhanced UI. Search applies after a short debounce (roughly 300–400ms) and immediately on Enter; no requests per keystroke. Maintain accessible native/no-JS GET submission fallback, current filter/scope/sort parameters, history/back/forward and consistent result count. Use existing fragment navigation, abort stale reads and preserve editor drafts, focus, scroll and existing loading/error recovery. Do not increase request traffic unnecessarily.
+- Two equal-width snippet card columns on desktop, one on narrow/mobile. Recently used is a distinct labeled section, followed by the main library; keep existing recent limit and semantics, actual filters/results and pagination; never hardcode the mockup's data or timestamps. Cards show actual title, category, scope, language and template metadata in compact neutral/blue labels; Copy, favorite star and more menu aligned in header. Keep highlighted code in neutral dark inset, exact literal content/indentation, expansion/collapse and horizontal code scrolling; long names/code must not stretch columns or clip actions. Preserve correct shared template placeholders (reference code is illustrative, not a data change). Keep existing CRUD/duplicate/edit forms, fixed normal-sized placeholder checkbox, category management, hidden default restore, account menu, theme and accessible keyboard/focus states. New snippet entry stays in header; composer stays in content flow or equivalent accessible existing form behavior. Preserve responsive layout and no-JS operation; no horizontal page overflow.
+
+## Implementation and exclusions
+
+Expected touchpoints: `templates/index.html`, `templates/library_content.html`, `templates/category_management.html` and existing library fragment/form templates only as needed; `static/dashboard.css`, `static/dashboard.js` (reuse existing fragment/read/write handling), narrowly scoped frontend tests if necessary. Inspect exact current source. Preserve stable form ownership, CSRF tokens, escaping, data-copy and recent tracking, existing route names/GET fields, server-side ownership, auth and pagination semantics. Avoid duplicate DOM IDs for snippets rendered in recent and library, keep menus above neighboring cards without clipping. Keep dependencies, backend, database, migrations, Supabase/Auth settings, Vercel config, README/archive, extension source and published 1.1.2 unchanged. No new feature scope or full regression initiative. No unrelated refactor.
+
+## Acceptance / focused verification
+
+- Compare actual rendered desktop dark layout to approved reference: black/charcoal, #007ACC controls, original logo, clean one-row toolbar, two columns. Check mobile single column and light mode; menus and controls usable by keyboard.
+- Verify search debounce/Enter, immediate category/language/sort (including rapid changes), combined selection, tabs, clear filters, count, pagination and browser navigation; preserve existing fragment error/fallback behavior and unsaved composer draft.
+- Smoke-check create/edit/duplicate, copy exact code, favorites, recent, category management, hide/restore defaults, placeholder checkbox and account/theme menu without changing production data. Use local/disposable fixtures; no production synthetic accounts or data writes. Run focused frontend/browser tests and existing CI on the exact commit; report tests actually run, visual checks and limitations. Do not initiate the deferred comprehensive regression suite beyond normal CI.
+- Verify exactly one commit ahead of the starting main, correct message, scoped diff, successful push and automatic Preview/CI if available. Authenticated Preview may remain blocked by isolation gate; never bypass it or use live DB/Auth as a testing environment. Report blocker and local evidence instead.
+
+## Report back
+
+Branch, exact parent and final SHA, files/diff summary, focused checks and results, CI and Preview status/link, desktop/mobile visual evidence where available, any blockers, explicit confirmation no migrations/env/extension/Production/merge changes. Stop after one implementation commit and push. Await user's manual review and merge.
