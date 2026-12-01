@@ -1,6 +1,9 @@
 function closeDisclosure(disclosure) {
     disclosure.open = false;
-    disclosure.querySelector('summary').focus();
+    const control = disclosure.matches('.composer') ? composerControl() :
+        disclosure.id === 'hidden-defaults' ? document.getElementById('library-options') :
+        disclosure.querySelector('summary');
+    control.focus();
 }
 
 function closeOtherMenus(event) {
@@ -48,7 +51,7 @@ function clearCopyNotices() {
 
 for (const toast of [copySuccess, copyError]) {
     toast.querySelector('button').addEventListener('click', () => {
-        document.querySelector('.composer summary').focus();
+        composerControl().focus();
         clearCopyNotices();
     });
 }
@@ -69,7 +72,7 @@ function bindLibraryControls(root) {
     root.querySelectorAll('.toast').forEach(toast => {
         const button = toast.querySelector('[data-dismiss]');
         const dismiss = () => {
-            if (toast.contains(document.activeElement)) document.querySelector('.composer summary').focus();
+            if (toast.contains(document.activeElement)) composerControl().focus();
             toast.remove();
         };
         button.hidden = false;
@@ -116,10 +119,31 @@ function bindLibraryControls(root) {
 const libraryStatus = document.getElementById('library-status');
 const libraryContent = () => document.getElementById('library-content');
 const libraryNotices = () => document.getElementById('library-notices');
+const newSnippet = document.getElementById('new-snippet');
+
+function composerControl() {
+    return libraryContent().dataset.editor === 'add' ? newSnippet : libraryContent().querySelector('.composer summary');
+}
+
+newSnippet.addEventListener('click', event => {
+    event.preventDefault();
+    if (writing) return;
+    if (libraryContent().dataset.editor !== 'add') {
+        clearTimeout(searchTimer);
+        const url = filterUrl(libraryContent().querySelector('.filters'));
+        void readLibrary(url, { history: 'push', editorFocus: true, openComposer: true });
+        return;
+    }
+    const composer = libraryContent().querySelector('.composer');
+    composer.open = true;
+    composer.querySelector('input[name="name"]').focus();
+});
+
 const fragmentHeaders = { 'X-Snippo-Fragment': 'library' };
 let activeRead;
 let writing = false;
 let pendingHistory = false;
+let searchTimer;
 
 function announce(message) {
     libraryStatus.textContent = message;
@@ -164,13 +188,22 @@ function settleFragment(next, notices, options) {
     const previous = libraryContent();
     const focused = previous.contains(document.activeElement) ? document.activeElement : null;
     const sourceCard = focused?.closest('[data-snippet-id]')?.dataset.snippetId;
+    const caret = focused?.matches('#snippet-search') ? [focused.selectionStart, focused.selectionEnd] : null;
     const hiddenOpen = previous.querySelector('#hidden-defaults').open;
     const expanded = new Set([...previous.querySelectorAll('[data-expand][aria-expanded="true"]')]
         .map(button => button.getAttribute('aria-controls')));
     if (options.keepEditor && previous.dataset.editor !== 'add' && next.dataset.editor === 'add') {
-        next.querySelector('.composer').replaceWith(previous.querySelector('.composer'));
+        const drawer = previous.querySelector('.composer');
+        const destination = new URL(next.dataset.location, location.href);
+        const editor = new URL(previous.dataset.location, location.href);
+        const form = drawer.querySelector('form');
+        const action = new URL(form.action);
+        editor.search = action.search = destination.search;
+        editor.hash = destination.hash;
+        form.action = action.href;
+        next.querySelector('.composer').replaceWith(drawer);
         next.dataset.editor = previous.dataset.editor;
-        next.dataset.location = previous.dataset.location;
+        next.dataset.location = editor.href;
     }
     if (options.keepDraft && next.dataset.editor === 'add') {
         const draft = draftFrom(previous);
@@ -191,6 +224,7 @@ function settleFragment(next, notices, options) {
         for (const name of ['name', 'cat', 'code', 'language']) newFields[name].value = oldFields[name].value;
         newFields.template.checked = oldFields.template.checked;
     }
+    if (options.openComposer) next.querySelector('.composer').open = true;
     previous.replaceWith(next);
     if (!options.keepNotices) libraryNotices().replaceWith(notices);
     bindLibraryControls(next);
@@ -204,7 +238,9 @@ function settleFragment(next, notices, options) {
         if (options.history === 'replace') history.replaceState(null, '', destination);
         else history.pushState(null, '', destination);
     }
-    if (focused || options.editorFocus) {
+    if (options.hiddenFocus) {
+        document.getElementById('hidden-defaults-toggle').focus();
+    } else if (focused || options.editorFocus) {
         const card = sourceCard && [...next.querySelectorAll('[data-snippet-id]')]
             .find(item => item.dataset.snippetId === sourceCard);
         const target = options.editorFocus ? next.querySelector('.composer input[name="name"]') :
@@ -213,7 +249,8 @@ function settleFragment(next, notices, options) {
             focused?.matches('input[name="search"]') ? next.querySelector('input[name="search"]') :
             focused?.matches('[rel]') ? next.querySelector('.library-pages [rel]') :
             card?.querySelector(focused.matches('.star') ? '.star' : '[data-menu] summary');
-        (target || next.querySelector('.composer summary')).focus({ preventScroll: !options.editorFocus });
+        (target || composerControl()).focus({ preventScroll: !options.editorFocus });
+        if (caret && target?.matches('#snippet-search')) target.setSelectionRange(...caret);
     }
     const count = next.querySelector('.results-count');
     if (count) announce(count.textContent);
@@ -230,6 +267,7 @@ async function getFragment(response) {
 async function readLibrary(url, options = {}) {
     activeRead?.abort();
     const request = new AbortController();
+    request.url = new URL(url, location.href).href;
     activeRead = request;
     libraryContent().setAttribute('aria-busy', 'true');
     announce('Loading snippets…');
@@ -310,6 +348,42 @@ async function writeLibrary(form) {
     }
 }
 
+function filterUrl(form) {
+    const url = new URL(form.action);
+    url.search = new URLSearchParams(new FormData(form));
+    if (!url.searchParams.get('language')) url.searchParams.delete('language');
+    if (url.searchParams.get('sort') === 'default') url.searchParams.delete('sort');
+    url.searchParams.sort();
+    return url;
+}
+
+function applyFilters(form) {
+    clearTimeout(searchTimer);
+    if (writing || !form.isConnected) return;
+    const url = filterUrl(form);
+    const current = new URL(libraryContent().dataset.location, location.href);
+    current.searchParams.sort();
+    if (url.search === current.search) {
+        if (activeRead?.url !== url.href) activeRead?.abort();
+        return;
+    }
+    if (activeRead?.url !== url.href || activeRead.signal.aborted) {
+        void readLibrary(url, { history: 'push', keepEditor: true });
+    }
+}
+
+document.addEventListener('input', event => {
+    if (!event.target.matches('#snippet-search') || writing) return;
+    clearTimeout(searchTimer);
+    activeRead?.abort();
+    const form = event.target.form;
+    searchTimer = setTimeout(() => applyFilters(form), 350);
+});
+
+document.addEventListener('change', event => {
+    if (event.target.matches('.filters select')) applyFilters(event.target.form);
+});
+
 document.addEventListener('click', event => {
     const link = event.target.closest('a[data-library-nav]');
     if (!link || event.defaultPrevented || event.button !== 0 ||
@@ -317,8 +391,16 @@ document.addEventListener('click', event => {
         new URL(link.href).origin !== location.origin) return;
     event.preventDefault();
     if (writing) return;
-    const editorFocus = link.matches('.menu-panel a');
-    void readLibrary(link.href, { history: 'push', editorFocus });
+    clearTimeout(searchTimer);
+    const editorFocus = link.hasAttribute('data-editor-link');
+    const keepEditor = link.hasAttribute('data-keep-editor');
+    const url = new URL(link.href);
+    if (link.matches('.scopes a')) {
+        const scope = url.searchParams.get('scope');
+        url.search = filterUrl(libraryContent().querySelector('.filters')).search;
+        url.searchParams.set('scope', scope);
+    }
+    void readLibrary(url, { history: 'push', editorFocus, keepEditor, hiddenFocus: url.hash === '#hidden-defaults' });
 });
 
 document.addEventListener('submit', event => {
@@ -327,15 +409,13 @@ document.addEventListener('submit', event => {
     event.preventDefault();
     if (writing) return;
     if (form.matches('[data-library-write]')) {
+        clearTimeout(searchTimer);
         void writeLibrary(form);
-        return;
-    }
-    const url = new URL(form.action);
-    url.search = new URLSearchParams(new FormData(form));
-    void readLibrary(url, { history: 'push' });
+    } else applyFilters(form);
 });
 
 window.addEventListener('popstate', () => {
+    clearTimeout(searchTimer);
     if (writing) pendingHistory = true;
     else void readLibrary(location.href, { popstate: true });
 });
@@ -343,3 +423,5 @@ window.addEventListener('popstate', () => {
 bindLibraryControls(document.querySelector('.topbar'));
 bindLibraryControls(libraryContent());
 bindLibraryControls(libraryNotices());
+
+document.documentElement.classList.add('library-enhanced');

@@ -48,6 +48,4 @@
             <p>Shared categories (read-only){% if shared_categories %} · {{ shared_categories|map(attribute=0)|join(', ') }}{% endif %}</p>
         {% endif %}
     </section>
-{% elif not unavailable %}
-    <p class="sort-note"><a data-library-nav href="{{ url_for('home', categories=1, **selection) }}">Manage categories</a></p>
 {% endif %}

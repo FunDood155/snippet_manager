@@ -15,29 +15,31 @@
 <div class="shell">
     <header class="topbar">
         <a class="brand" data-library-nav href="{{ url_for('home') }}">
-            <img src="{{ url_for('static', filename='images/snippo.png') }}" alt="" width="34" height="34">
+            <img src="{{ url_for('static', filename='images/snippo.png') }}" alt="" width="44" height="44">
             Snippo
         </a>
-        <details class="menu account" data-menu>
-            <summary aria-label="Account options" title="Account options">
-                <span class="account-symbol" aria-hidden="true"><span></span></span>
-                <span class="chevron" aria-hidden="true"></span>
-            </summary>
-            <div class="menu-panel">
-                <fieldset class="theme-options" hidden>
-                    <legend>Theme</legend>
-                    <label><input type="radio" name="theme" value="dark" checked> Dark</label>
-                    <label><input type="radio" name="theme" value="light"> Light</label>
-                </fieldset>
-                <form method="post" action="{{ url_for('auth.logout') }}">
-                    {{ form_token() }}
-                    <input type="hidden" name="dashboard" value="1">
-                    <button type="submit">Sign out</button>
-                </form>
-                {{ confirmation("Revoke all VS Code sessions", "Revoke access for Snippo in VS Code on every device?", "auth.revoke_vscode_grant") }}
-                <a href="{{ url_for('account_deletion') }}">Request account deletion</a>
-            </div>
-        </details>
+        <div class="header-actions">
+            <a class="primary action-link" id="new-snippet" href="{{ url_for('home', **selection) if editor != 'add' else '' }}#snippet-field-name"><span aria-hidden="true">+</span> New snippet</a>
+            <details class="menu account" data-menu>
+                <summary aria-label="Account options" title="Account options">
+                    <span class="account-symbol" aria-hidden="true"><span></span></span>
+                </summary>
+                <div class="menu-panel">
+                    <fieldset class="theme-options" hidden>
+                        <legend>Theme</legend>
+                        <label><input type="radio" name="theme" value="dark" checked> Dark</label>
+                        <label><input type="radio" name="theme" value="light"> Light</label>
+                    </fieldset>
+                    <form method="post" action="{{ url_for('auth.logout') }}">
+                        {{ form_token() }}
+                        <input type="hidden" name="dashboard" value="1">
+                        <button type="submit">Sign out</button>
+                    </form>
+                    {{ confirmation("Revoke all VS Code sessions", "Revoke access for Snippo in VS Code on every device?", "auth.revoke_vscode_grant") }}
+                    <a href="{{ url_for('account_deletion') }}">Request account deletion</a>
+                </div>
+            </details>
+        </div>
     </header>
     <p class="sr-only" id="library-status" role="status"></p>
     {% include 'library_content.html' %}
