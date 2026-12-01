@@ -107,9 +107,8 @@ def library_page(owner, page, page_size, revision=None, **selection):
             rows, categories = select_snippets(cur, owner, include_categories=True, include_favorites=True,
                                                page=page, page_size=page_size, extended=True, **selection)
             total, current_revision = rows[0][-2:]
-        recent = [row[:-4] for row in rows if row[-3]]
-        visible = [row[:-4] for row in rows if row[0] is not None and not row[-3]]
-        return visible, recent, categories, select_hidden_defaults(cur, owner), total, page, current_revision
+        cards = [(*row[:-4], row[-3]) for row in rows if row[0] is not None]
+        return cards, categories, select_hidden_defaults(cur, owner), total, page, current_revision
 
 
 def select_snippets(cur, owner, search=None, category=None, include_categories=False, scope="all", sort="default",
@@ -174,31 +173,26 @@ def select_snippets(cur, owner, search=None, category=None, include_categories=F
     elif page is None:
         sql += " ORDER BY " + order
     else:
-        recent_group = "UNION ALL SELECT *, true FROM recent_rows" if page == 1 else ""
+        page_order = f"is_recent DESC, used_at DESC NULLS LAST, {order}" if sort == "default" else order
         sql = f"""WITH filtered AS ({sql}), recent_rows AS (
-                    SELECT filtered.*, recent.used_at
+                    SELECT filtered.sno, recent.used_at
                     FROM ({RECENTS_SQL}) AS recent JOIN filtered ON filtered.sno = recent.snippet_id
                     ORDER BY recent.used_at DESC, filtered.sno DESC LIMIT 5
-                ), recent_meta AS (
-                    SELECT count(*) AS size, coalesce(string_agg(sno::text, ',' ORDER BY sno), '') AS revision
-                    FROM recent_rows
                 ), page_rows AS (
-                    (SELECT *, NULL::timestamptz AS used_at, false AS is_recent
-                     FROM filtered WHERE sno NOT IN (SELECT sno FROM recent_rows)
-                     ORDER BY {order}
-                     LIMIT (%s - CASE WHEN %s THEN (SELECT size FROM recent_meta) ELSE 0 END)
-                     OFFSET greatest(0, %s - (SELECT size FROM recent_meta)))
-                    {recent_group}
+                    SELECT filtered.*, recent_rows.used_at, recent_rows.sno IS NOT NULL AS is_recent
+                    FROM filtered LEFT JOIN recent_rows USING (sno)
+                    ORDER BY {page_order}
+                    LIMIT %s OFFSET %s
                 ), totals AS (
                     SELECT count(*) AS total,
                         md5(string_agg(sno::text, ',' ORDER BY {order}) || ':' ||
-                            (SELECT revision FROM recent_meta)) AS revision
+                            (SELECT coalesce(string_agg(sno::text, ',' ORDER BY sno), '') FROM recent_rows)) AS revision
                     FROM filtered
                 )
                 SELECT page_rows.*, totals.total, totals.revision
                 FROM totals LEFT JOIN page_rows ON true
-                ORDER BY is_recent DESC, used_at DESC NULLS LAST, {order}"""
-        params.extend((page_size, page == 1, (page - 1) * page_size))
+                ORDER BY {page_order}"""
+        params.extend((page_size, (page - 1) * page_size))
     cur.execute(sql, params)
     rows = cur.fetchall()
     categories = []

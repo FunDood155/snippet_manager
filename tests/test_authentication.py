@@ -512,21 +512,29 @@ class AppTest(unittest.TestCase):
                 cur.execute("INSERT INTO snippet_private.recent_personal_snippets VALUES (%s, %s, now())", (A, ids[0]))
             cur.connection.rollback()
         page = self.browser.get("/?scope=personal").text
-        section = page.partition('id="recent-title"')[2].partition("</section>")[0]
-        self.assertEqual(re.findall(r'data-snippet-id="(\d+)"', section),
-                         [str(i) for i in [ids[0], *reversed(ids[-4:])]])
-        self.assertEqual(page.count("data-snippet-id="), 40)
+        card_ids = re.findall(r'data-snippet-id="(\d+)"', page)
+        self.assertEqual(page.count('class="snippet-list"'), 1)
+        self.assertEqual(card_ids[:5], [str(i) for i in [ids[0], *reversed(ids[-4:])]])
+        self.assertEqual(page.count('class="recent-badge"'), 5)
+        self.assertEqual(len(card_ids), 40)
+        self.assertEqual(len(set(card_ids)), 40)
         second = self.browser.get("/?scope=personal&page=2").text
-        self.assertEqual(second.count("data-snippet-id="), 2)
-        self.assertNotIn('id="recent-title"', second)
-        self.assertNotIn('id="recent-title"', self.browser.get("/?category=Other").text)
+        second_ids = re.findall(r'data-snippet-id="(\d+)"', second)
+        self.assertEqual(len(second_ids), 2)
+        self.assertFalse(set(card_ids) & set(second_ids))
+        self.assertNotIn('class="recent-badge"', second)
+        self.assertNotIn('class="recent-badge"', self.browser.get("/?category=Other").text)
+        sorted_page = self.browser.get("/?scope=personal&sort=oldest").text
+        self.assertEqual(re.findall(r'data-snippet-id="(\d+)"', sorted_page),
+                         [str(i) for i in ids[:40]])
+        self.assertIn('class="recent-badge"', sorted_page)
         shared = 2_000_000_000
         self.assertEqual(self.browser.post(f"/api/snippets/{shared}/recent", headers=self.api_a).status_code, 204)
         store.hide_default(A, shared)
         self.assertEqual(self.browser.post(f"/api/snippets/{shared}/recent", headers=self.api_a).status_code, 404)
-        self.assertNotIn('id="recent-title"', self.browser.get("/?scope=defaults").text)
+        self.assertNotIn('class="recent-badge"', self.browser.get("/?scope=defaults").text)
         store.restore_default(A, shared)
-        self.assertIn('id="recent-title"', self.browser.get("/?scope=defaults").text)
+        self.assertIn('class="recent-badge"', self.browser.get("/?scope=defaults").text)
         self.assertTrue(store.delete_snippet(A, ids[0]))
         with store.cursor(A) as cur:
             cur.execute("SELECT count(*) FROM snippet_private.recent_personal_snippets")
@@ -576,7 +584,7 @@ class AppTest(unittest.TestCase):
         self.assertIn("Move 1 personal snippet", self.browser.post("/categories", data=selected).text)
         self.assertEqual(self.browser.post("/categories", data={**selected, "confirm": "1", "expected": "1"}).status_code, 303)
         self.assertEqual(store.get_snippet(A, second)[2:], ("Moved", "  code "))
-        self.assertIn('id="recent-title"', self.browser.get("/?scope=favorites&category=Moved").text)
+        self.assertIn('class="recent-badge"', self.browser.get("/?scope=favorites&category=Moved").text)
 
     def test_registration_shows_verification_instructions_and_provisions_starters_once(self):
         email = "new@sample.test"

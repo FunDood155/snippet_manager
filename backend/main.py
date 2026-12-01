@@ -160,11 +160,11 @@ def create_app(config=None):
                      source_id=None, manage=None, reset_page=False, category_change=None):
         selection = filters()
         page = 1 if reset_page else min(2_147_483_647, max(1, request.args.get("page", 1, type=int)))
-        snippets, recent, categories, hidden, total, revision = [], [], [], [], 0, None
+        snippets, categories, hidden, total, revision = [], [], [], 0, None
         manage_categories = request.endpoint == "change_categories" or request.args.get("categories") == "1"
         personal_categories, shared_categories = [], []
         if not unavailable:
-            snippets, recent, categories, hidden, total, page, revision = store.library_page(
+            snippets, categories, hidden, total, page, revision = store.library_page(
                 g.owner, page, PAGE_SIZE, revision=request.args.get("revision"), **selection)
             if manage_categories:
                 personal_categories, shared_categories = store.category_counts(g.owner)
@@ -174,7 +174,7 @@ def create_app(config=None):
                            manage=1 if manage else None, categories=1 if manage_categories else None,
                            _anchor="hidden-defaults" if manage else None)
         template = "library_fragment.html" if is_fragment() else "index.html"
-        return render_template(template, snippets=snippets, recent=recent, categories=categories, total=total,
+        return render_template(template, snippets=snippets, categories=categories, total=total,
                                manage_categories=manage_categories, personal_categories=personal_categories,
                                shared_categories=shared_categories, category_change=category_change,
                                page=page, pages=max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE), revision=revision,

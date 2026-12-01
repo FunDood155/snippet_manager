@@ -326,8 +326,6 @@ pre code { font: inherit; }
     margin: 0;
     accent-color: var(--blue);
 }
-.recent-snippets { margin-bottom: .9rem; }
-.recent-snippets > h2 { margin: 0 0 .65rem; color: var(--muted); font-size: .84rem; letter-spacing: .08em; text-transform: uppercase; }
 .category-management h2 { font-size: 1rem; }
 .snippet-actions input[type="checkbox"] { width: 1rem; min-height: 0; padding: 0; margin: 0; accent-color: var(--blue); }
 .category-management form { display: grid; gap: .5rem; margin-block: .75rem; }

@@ -1,8 +1,8 @@
 {% from 'library_forms.html' import form_token, confirmation with context %}
-{% macro snippet_card(sno, name, cat, code, favorite, language, template, recent_card=false) %}
+{% macro snippet_card(sno, name, cat, code, favorite, language, template, recent_card) %}
                     {% set shared = sno >= default_id_min %}
                     {% set tokens = code|highlight_snippet(cat, language) %}
-                    {% set code_id = "recent-code-" ~ sno if recent_card else "snippet-code-" ~ sno %}
+                    {% set code_id = "snippet-code-" ~ sno %}
                     <article class="snippet" data-snippet-id="{{ sno }}">
                         <header class="snippet-heading">
                             <h2>{{ name }}</h2>
@@ -41,6 +41,7 @@
                             <li>{{ "Shared default" if shared else "Personal" }}</li>
                             {% if language %}<li class="language-badge">{{ snippet_languages[language] }}</li>{% endif %}
                             {% if template %}<li>Template</li>{% endif %}
+                            {% if recent_card %}<li class="recent-badge">Recently used</li>{% endif %}
                         </ul>
                         <pre id="{{ code_id }}" tabindex="0" aria-label="Code for {{ name }}"><code>{% if tokens %}{% for style, text in tokens %}{% if style %}<span class="syntax-{{ style }}">{{ text }}</span>{% else %}{{ text }}{% endif %}{% endfor %}{% else %}{{ code }}{% endif %}</code></pre>
                         {% if code.splitlines()|length > 8 %}
@@ -189,23 +190,13 @@
         </details>
 
         {% include 'category_management.html' %}
-        {% if recent %}
-            <section class="recent-snippets" aria-labelledby="recent-title">
-                <h2 id="recent-title">Recently used</h2>
-                <div class="snippet-list">
-                    {% for sno, name, cat, code, favorite, language, template in recent %}
-                        {{ snippet_card(sno, name, cat, code, favorite, language, template, recent_card=true) }}
-                    {% endfor %}
-                </div>
-            </section>
-        {% endif %}
         {% if snippets %}
             <div class="snippet-list">
-                {% for sno, name, cat, code, favorite, language, template in snippets %}
-                    {{ snippet_card(sno, name, cat, code, favorite, language, template) }}
+                {% for sno, name, cat, code, favorite, language, template, recent_card in snippets %}
+                    {{ snippet_card(sno, name, cat, code, favorite, language, template, recent_card) }}
                 {% endfor %}
             </div>
-        {% elif not unavailable and not recent %}
+        {% elif not unavailable %}
             <section class="empty">
                 <h2>{% if selection.search or selection.category or selection.get('language') %}No matching snippets{% elif selection.scope == 'personal' %}No personal snippets yet{% elif selection.scope == 'defaults' %}No visible defaults{% elif selection.scope == 'favorites' %}No visible favorites{% else %}No snippets to show{% endif %}</h2>
                 <p>{% if selection.search or selection.category or selection.get('language') %}Try a different search or category.{% elif selection.scope == 'personal' %}Use New snippet to add to your library.{% elif selection.scope == 'favorites' %}Star a snippet to find it here. Hidden defaults stay out of this list.{% elif hidden %}Open Hidden defaults to restore a template.{% else %}Use New snippet to add to your library.{% endif %}</p>
